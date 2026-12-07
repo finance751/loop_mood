@@ -1,0 +1,35 @@
+name: Голос Ра
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['docs/data.json']
+permissions:
+  contents: write
+  pages: write
+concurrency: voice
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      LM_CODE: ${{ secrets.LM_CODE }}
+      GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+    steps:
+      - id: ready
+        run: |
+          if [ -n "$GEMINI_API_KEY" ] && [ -n "$LM_CODE" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "Секреты GEMINI_API_KEY и LM_CODE ещё не добавлены, остаётся обычный голос"; fi
+      - if: steps.ready.outputs.ok
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          node tools/open.mjs "$RUNNER_TEMP/now.json"
+          python3 tools/voice.py "$RUNNER_TEMP/now.json" "$RUNNER_TEMP/voice.json"
+          node tools/encrypt.mjs "$RUNNER_TEMP/voice.json" voice
+          git config user.name "Голос Ра"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/voice.json; git commit -qm "Голос записан"; git pull -q --rebase; git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+        env:
+          GH_TOKEN: ${{ github.token }}
