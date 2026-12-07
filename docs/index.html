@@ -192,7 +192,7 @@ function say(n,hi){const me=++vrun,t=[hi?'Привет, это Ди!':'',...word
  if(app){app.say(t.join(' '));return}
  const v=ru();keep=t.map((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='ru-RU';if(v)u.voice=v;u.onstart=()=>{if(me==vrun)vbusy=true};u.onend=u.onerror=()=>{if(me==vrun&&i==t.length-1)vbusy=false};return u});keep.forEach(u=>syn.speak(u))}
 const talking=()=>{try{return app?app.busy():vbusy}catch(e){return false}},set=v=>{von=v;$('vo').setAttribute('aria-pressed',v)};
-function voice(){if(!D)return;if(von){set(false);hush();return tip('Сводка остановлена')}if(!app&&!syn)return tip('Чтобы Ди заговорила, обнови приложение на телевизоре');if(app?app.state()==2:syn.getVoices().length&&!ru())return tip('На этом устройстве нет русского голоса');
+function voice(){if(!D)return;if(von){set(false);hush();return tip('Сводка остановлена')}if(!app&&!syn)return tip('В этой версии приложения нет голоса. Установи новую версию LOOP MOOD');if(app?app.state()==2:syn.getVoices().length&&!ru())return tip('На этом устройстве нет русского голоса');
  if(paused)pause();set(true);tip('Ди рассказывает сводку');say(0,true);ahead=true;show(0)} // первая фраза звучит сразу по нажатию: иначе телефон не даст звук
 $('vo').onclick=e=>{e.currentTarget.blur();voice()};$('vo').ondblclick=e=>e.stopPropagation();if(syn)syn.getVoices();
 const quit=()=>{if(von){set(false);hush()}};document.addEventListener('visibilitychange',()=>document.visibilityState=='visible'||quit());addEventListener('pagehide',quit);
