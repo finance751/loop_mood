@@ -3,3 +3,4 @@ code.txt
 *.apk
 build/
 .gradle/
+__pycache__/
