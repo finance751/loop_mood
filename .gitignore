@@ -1,0 +1,5 @@
+now.json
+code.txt
+*.apk
+build/
+.gradle/
