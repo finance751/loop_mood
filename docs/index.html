@@ -239,5 +239,6 @@ $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k?`
 addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key)){press(e.key);return}if(e.key=='Backspace'){e.preventDefault();press('del');return}const s={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3}[e.key];if(!s)return;e.preventDefault();e.stopImmediatePropagation();const c=[...$('pad').children],i=c.indexOf(document.activeElement);let n=i<0?0:i+s;if(Math.abs(s)==1&&i>=0&&Math.floor(n/3)!=Math.floor(i/3))return;if(n==9)n=s==3?10:i;c[n]&&c[n].focus()},true);
 addEventListener('paste',e=>{if($('lock').hidden)return;const t=e.clipboardData.getData('text').replace(/\D/g,'');if(t.length==16){typed=t.slice(0,15);press(t[15])}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-pull();setInterval(pull,3e5);addEventListener('online',pull);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&load())pull()});
+const VER='057b23ac4eb7',fresh=async()=>{try{const [v,c]=await get('version.json');if(!c&&v.v&&v.v!=VER&&!von&&load())location.reload()}catch(x){}}; // вышла новая версия страницы: перезагружаемся сами
+pull();setInterval(()=>pull().then(fresh),3e5);addEventListener('online',pull);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&load())pull()});
 }</script></body></html>
