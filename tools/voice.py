@@ -27,7 +27,8 @@ def lines(d):
     end = ' '.join(v.get('tasks', [])) + ' Хорошего дня!'
     out = {'0': f"Привет, это Ра! {v.get('alert', '')} Вот главное за {DAY[day - 1]} {MON[m - 1]}. {v['f'][0]}", '1': v['f'][1], '2': v['f'][2], '3': end}
     for k, s in d.get('sky', {}).items():
-        if s.get('say'): out['3:' + k] = f"Прогноз на {WDAY[datetime.date.fromisoformat(k).weekday()]}. " + s['say'] + ' ' + end
+        t = s.get('text') or s.get('say')  # с 14.12.2026 читаем прогноз полностью (Костя)
+        if t: out['3:' + k] = f"Прогноз на {WDAY[datetime.date.fromisoformat(k).weekday()]}. " + t + ' ' + end
     return {k: ' '.join(t.split()) for k, t in out.items()}
 
 NAMES = {'этси': '+этси', 'падел': 'п+адел', 'малу': 'мал+у', 'пилатес': 'пил+атес', 'ра': 'ра'}
