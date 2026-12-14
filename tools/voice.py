@@ -1,9 +1,9 @@
 """python3 tools/voice.py <сводка.json> <сводка-с-голосом.json>
 Записывает сводку голосом Ра и кладёт записи в поле audio. Оба файла держать вне репозитория.
-Если в окружении есть GEMINI_API_KEY, говорит Gemini, иначе бесплатный Piper (голос denis, CC0)."""
+Если в окружении есть GEMINI_API_KEY, говорит Gemini, иначе бесплатный Piper (женский голос irina, с 14.12.2026)."""
 import sys, json, datetime, base64, hashlib, os, re, subprocess, tarfile, tempfile, time, urllib.error, urllib.request, wave
-URL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-denis-medium.tar.bz2'
-SHA = 'efa4c18e0b5e32b81d1b6df36b9d312831e5d545200e27848ef926a4cd930300'
+URL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-irina-medium.tar.bz2'
+SHA = '1fc0f54e5e084fe287c07909f2f6e0ba6d857864cf800e3ab80286a4e8233008'
 CACHE = os.path.expanduser('~/.cache/loopmood-voice')
 DAY = 'первое второе третье четвёртое пятое шестое седьмое восьмое девятое десятое одиннадцатое двенадцатое тринадцатое четырнадцатое пятнадцатое шестнадцатое семнадцатое восемнадцатое девятнадцатое двадцатое'.split()
 DAY += ['двадцать ' + d for d in DAY[:9]] + ['тридцатое', 'тридцать первое']
@@ -11,7 +11,7 @@ MON = 'января февраля марта апреля мая июня ию�
 WDAY = 'понедельник вторник среду четверг пятницу субботу воскресенье'.split()
 
 def model():
-    path = os.path.join(CACHE, 'vits-piper-ru_RU-denis-medium', 'ru_RU-denis-medium.onnx')
+    path = os.path.join(CACHE, 'vits-piper-ru_RU-irina-medium', 'ru_RU-irina-medium.onnx')
     if not os.path.exists(path):
         os.makedirs(CACHE, exist_ok=True)
         tar = os.path.join(CACHE, 'm.tar.bz2')
@@ -57,7 +57,7 @@ def piper():
             f.setnchannels(1); f.setsampwidth(2); f.setframerate(voice.config.sample_rate)
             for part in re.findall(r'[^.!?]+[.!?]*', text):
                 if not part.strip(): continue
-                for c in voice.synthesize(mark(part.strip()), syn_config=SynthesisConfig(length_scale=1.27, noise_scale=.55, noise_w_scale=.7)): f.writeframes(c.audio_int16_bytes)
+                for c in voice.synthesize(mark(part.strip()), syn_config=SynthesisConfig(length_scale=1.15, noise_scale=.6, noise_w_scale=.7)): f.writeframes(c.audio_int16_bytes)
                 f.writeframes(b'\0\0' * int(voice.config.sample_rate * .32))
         r = voice.config.sample_rate
         return f'asetrate={int(r * k)},aresample={r},atempo={1 / k:.4f},bass=g=3:f=120,'
